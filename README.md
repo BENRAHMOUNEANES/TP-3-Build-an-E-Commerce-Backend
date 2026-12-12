@@ -379,10 +379,14 @@ OAUTH_JWKS_URI=https://www.googleapis.com/oauth2/v3/certs
 > `.env` contains local secrets and is excluded from git via `.gitignore`. Never commit or push `.env` to a public repository.
 
 ### 10.4 Seeding the Database
-Populate the database with 10 electronics matching the DzTech Store catalog:
+Populate the database with 12 electronics matching the DzTech Store catalog and the default admin account:
 ```bash
 npm run seed
 ```
+- **Default Admin Account (for Web Admin Dashboard & API Testing):**
+  - **Username / Email:** `admin` or `admin@dztech.dz`
+  - **Password:** `Admin@DzTech2026`
+  *(Can be customized via `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables.)*
 
 ### 10.5 Running the Server
 - **Development mode (with nodemon auto-reload):**
