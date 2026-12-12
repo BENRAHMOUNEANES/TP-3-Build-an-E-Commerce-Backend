@@ -13,11 +13,13 @@ let mongoMemoryServer = null;
 
 const connectDB = async () => {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/dztech_ecommerce';
+  const isRemoteOrProd =
+    process.env.NODE_ENV === 'production' || uri.startsWith('mongodb+srv://');
 
   try {
     // Attempt standard connection to specified MONGODB_URI
     const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 2000 // Fast fail if local daemon is not running
+      serverSelectionTimeoutMS: isRemoteOrProd ? 10000 : 2000 // Allow Atlas SRV time to resolve
     });
     console.log(`[MongoDB] Connected successfully to: ${conn.connection.host}/${conn.connection.name}`);
     return conn;

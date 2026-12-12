@@ -46,6 +46,32 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: [0, 'Product stock cannot be negative']
+    },
+    oldPrice: {
+      type: Number,
+      min: [0, 'Old price cannot be negative'],
+      default: null
+    },
+    discount: {
+      type: String,
+      trim: true,
+      default: null
+    },
+    rating: {
+      type: Number,
+      min: [0, 'Rating cannot be negative'],
+      max: [5, 'Rating cannot exceed 5'],
+      default: 5.0
+    },
+    reviews: {
+      type: Number,
+      min: [0, 'Reviews count cannot be negative'],
+      default: 0
+    },
+    badge: {
+      type: String,
+      trim: true,
+      default: null
     }
   },
   {
@@ -53,7 +79,8 @@ const productSchema = new mongoose.Schema(
     toJSON: {
       virtuals: true,
       transform: (doc, ret) => {
-        // Also provide 'image' as alias for 'imageUrl' to maintain 100% plug-and-play compatibility with TP2 React frontend
+        // Also provide 'id' and 'image' as aliases for full compatibility with TP2 Web & TP5 Mobile
+        ret.id = ret._id.toString();
         ret.image = ret.imageUrl;
         delete ret.__v;
         return ret;
@@ -62,6 +89,7 @@ const productSchema = new mongoose.Schema(
     toObject: {
       virtuals: true,
       transform: (doc, ret) => {
+        ret.id = ret._id.toString();
         ret.image = ret.imageUrl;
         delete ret.__v;
         return ret;

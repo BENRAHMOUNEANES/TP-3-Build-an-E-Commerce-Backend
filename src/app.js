@@ -14,10 +14,19 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
-// 1. CORS Configuration for React Frontend (TD-TP 2)
+// Trust reverse proxy headers (required for express-rate-limit on Render, Railway, etc.)
+app.set('trust proxy', 1);
+
+// 1. CORS Configuration for React Frontend (TD-TP 2) & Mobile Clients (TD-TP 5)
+const configuredOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
-  process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  ...configuredOrigins,
   'http://localhost:3000',
+  'http://localhost:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5173'
 ];
@@ -25,11 +34,14 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g., mobile apps, curl, Postman)
+      // Allow requests with no origin (e.g., React Native / Expo Go, curl, Postman)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in development
+      if (process.env.NODE_ENV !== 'production') {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS policy: Origin ${origin} is not allowed`));
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],

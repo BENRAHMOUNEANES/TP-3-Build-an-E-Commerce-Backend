@@ -1,11 +1,12 @@
 /**
  * Database Seed Script
- * Module: ENSTA WAMD - TD-TP 3 (DzTech Store)
- * 
- * Clears existing products and populates the database with 10 realistic
- * electronics and computing peripherals that directly match the TD-TP 2 catalog.
- * 
- * Run with: npm run seed
+ * Module: ENSTA WAMD - TD-TP 3 / TD-TP 5 (DzTech Store)
+ *
+ * Clears existing products and populates the database with the 12 DzTech Store
+ * electronics and computing peripherals matching the TD-TP 2 catalog.
+ *
+ * Run manually with: npm run seed
+ * Also exports `seedIfEmpty()` for automatic first-boot seeding in cloud deployments.
  */
 
 require('dotenv').config();
@@ -17,83 +18,174 @@ const seedProductsList = [
     name: 'MacBook Air M2',
     category: 'Ordinateurs',
     price: 1299.00,
-    description: 'Écran Liquid Retina 13,6 pouces, autonomie impressionnante jusqu’à 18 heures et performances M2 de nouvelle génération.',
-    imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80',
-    stock: 8
+    oldPrice: 1449.00,
+    discount: '-10%',
+    description: 'Écran Liquid Retina 13,6 pouces, autonomie impressionnante jusqu’à 18 heures et performances M2 exceptionnelles.',
+    rating: 5.0,
+    reviews: 98,
+    stock: 8,
+    badge: 'Bestseller',
+    imageUrl: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80'
   },
   {
-    name: 'AirPods Pro (2e génération)',
+    name: 'AirPods Pro',
     category: 'Audio',
     price: 649.00,
+    oldPrice: 810.00,
+    discount: '-20%',
     description: 'Réduction active du bruit 2x plus efficace, Audio spatial personnalisé avec suivi dynamique des mouvements de la tête.',
-    imageUrl: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=600&q=80',
-    stock: 18
+    rating: 5.0,
+    reviews: 76,
+    stock: 18,
+    badge: 'Promo',
+    imageUrl: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Samsung Galaxy Watch 6',
     category: 'Montres connectées',
     price: 699.00,
-    description: 'Suivi avancé du sommeil, analyse de composition corporelle BIA, boîtier en aluminium renforcé et écran saphir.',
-    imageUrl: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=600&q=80',
-    stock: 12
+    oldPrice: 790.00,
+    discount: '-12%',
+    description: 'Suivi avancé du sommeil et de la composition corporelle, écran saphir résistant et lunette rotative intuitive.',
+    rating: 5.0,
+    reviews: 63,
+    stock: 14,
+    badge: null,
+    imageUrl: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Sony WH-1000XM5',
     category: 'Audio',
-    price: 349.00,
-    description: 'Casque sans fil à réduction de bruit de pointe, 8 micros intégrés, processeur V1 et 30 heures d’autonomie.',
-    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
-    stock: 15
+    price: 849.00,
+    oldPrice: 999.00,
+    discount: '-15%',
+    description: 'Leader incontesté de la réduction de bruit avec deux processeurs et huit microphones pour une immersion totale.',
+    rating: 5.0,
+    reviews: 84,
+    stock: 9,
+    badge: 'Top Choix',
+    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Manette Sans Fil Xbox Series',
+    category: 'Gaming',
+    price: 220.00,
+    oldPrice: 245.00,
+    discount: '-10%',
+    description: 'Surface texturée ergonomique, croix multidirectionnelle hybride et bouton de partage dédié sur PC et console.',
+    rating: 4.9,
+    reviews: 110,
+    stock: 22,
+    badge: null,
+    imageUrl: 'https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Chargeur Rapide GaN 100W',
+    category: 'Accessoires',
+    price: 149.00,
+    oldPrice: 199.00,
+    discount: '-25%',
+    description: 'Technologie Gallium Nitride ultra-compacte avec 3x USB-C et 1x USB-A pour recharger 4 appareils simultanément.',
+    rating: 4.8,
+    reviews: 52,
+    stock: 15,
+    badge: 'Offre Spéciale',
+    imageUrl: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Samsung Galaxy S24 Ultra',
+    category: 'Smartphones',
+    price: 1399.00,
+    oldPrice: 1520.00,
+    discount: '-8%',
+    description: 'Écran Dynamic AMOLED 2X lumineux avec S Pen intégré et fonctions Galaxy AI révolutionnaires.',
+    rating: 4.9,
+    reviews: 91,
+    stock: 6,
+    badge: 'Nouveauté',
+    imageUrl: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'iPad Pro 11" M2 Liquid Retina',
+    category: 'Ordinateurs',
+    price: 1099.00,
+    oldPrice: 1290.00,
+    discount: '-15%',
+    description: 'Performances exceptionnelles avec la puce M2, écran ProMotion 120Hz et prise en charge de l’Apple Pencil survol.',
+    rating: 5.0,
+    reviews: 47,
+    stock: 7,
+    badge: null,
+    imageUrl: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Apple Watch Ultra 2',
+    category: 'Montres connectées',
+    price: 1190.00,
+    oldPrice: 1350.00,
+    discount: '-12%',
+    description: 'Boîtier en titane de 49mm résistant aux environnements extrêmes, GPS double fréquence haute précision et autonomie 72h.',
+    rating: 4.9,
+    reviews: 39,
+    stock: 5,
+    badge: 'Pro',
+    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Hub Station USB-C 10-en-1',
+    category: 'Accessoires',
+    price: 189.00,
+    oldPrice: 230.00,
+    discount: '-18%',
+    description: 'Double sortie 4K HDMI, charge rapide 100W PD, Ethernet Gigabit, lecteurs cartes SD/MicroSD en alliage d’aluminium.',
+    rating: 4.7,
+    reviews: 68,
+    stock: 11,
+    badge: null,
+    imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80'
+  },
+  {
+    name: 'Clavier Gamer RGB Mécanique',
+    category: 'Gaming',
+    price: 299.00,
+    oldPrice: 375.00,
+    discount: '-20%',
+    description: 'Switches mécaniques personnalisés ultra-réactifs, rétroéclairage RGB dynamique et châssis aluminium brossé.',
+    rating: 4.8,
+    reviews: 89,
+    stock: 13,
+    badge: 'Gaming',
+    imageUrl: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'iPhone 15 Pro Max',
     category: 'Smartphones',
-    price: 1199.00,
+    price: 1499.00,
+    oldPrice: 1650.00,
+    discount: '-9%',
     description: 'Design titane aérospatial, puce A17 Pro révolutionnaire, bouton Action personnalisable et zoom optique 5x.',
-    imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
-    stock: 9
-  },
-  {
-    name: 'Dell XPS 15 OLED',
-    category: 'Ordinateurs',
-    price: 1799.00,
-    description: 'Écran OLED 3.5K InfinityEdge, processeur Intel Core i7 13e génération, carte graphique NVIDIA GeForce RTX 4060.',
-    imageUrl: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=600&q=80',
-    stock: 6
-  },
-  {
-    name: 'iPad Air M1',
-    category: 'Ordinateurs',
-    price: 599.00,
-    description: 'Écran Liquid Retina 10,9 pouces, puce M1 ultra-rapide, Touch ID intégré et compatibilité Apple Pencil 2.',
-    imageUrl: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80',
-    stock: 11
-  },
-  {
-    name: 'Logitech MX Master 3S',
-    category: 'Accessoires',
-    price: 99.00,
-    description: 'Souris ergonomique sans fil avec capteur 8000 DPI Darkfield, clics silencieux et molette MagSpeed ultra-rapide.',
-    imageUrl: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80',
-    stock: 25
-  },
-  {
-    name: 'PlayStation 5 Slim',
-    category: 'Gaming',
-    price: 499.00,
-    description: 'Console nouvelle génération ultra-fine avec disque SSD 1 To ultra-rapide, ray tracing et retour haptique DualSense.',
-    imageUrl: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=600&q=80',
-    stock: 7
-  },
-  {
-    name: 'Keychron K2 V2 Wireless',
-    category: 'Accessoires',
-    price: 89.00,
-    description: 'Clavier mécanique compact 75% Bluetooth/filaire, switchs Gateron G Pro Brown, rétroéclairage RGB personnalisable.',
-    imageUrl: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
-    stock: 20
+    rating: 5.0,
+    reviews: 124,
+    stock: 9,
+    badge: 'Bestseller',
+    imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80'
   }
 ];
+
+/**
+ * Automatically seed products if the collection is empty (helpful for first cloud boot)
+ */
+const seedIfEmpty = async () => {
+  try {
+    const count = await Product.countDocuments();
+    if (count === 0) {
+      await Product.insertMany(seedProductsList);
+      console.log(`[Seed] Auto-seeded ${seedProductsList.length} initial DzTech Store products.`);
+    }
+  } catch (err) {
+    console.warn('[Seed] Auto-seed check skipped:', err.message);
+  }
+};
 
 const seedDatabase = async () => {
   try {
@@ -109,7 +201,7 @@ const seedDatabase = async () => {
     console.log(`[Seed] Successfully inserted ${insertedProducts.length} products:`);
 
     insertedProducts.forEach((p, index) => {
-      console.log(`  ${index + 1}. [${p.category}] ${p.name} - $${p.price.toFixed(2)} (Stock: ${p.stock})`);
+      console.log(`  ${index + 1}. [${p.category}] ${p.name} - ${p.price.toFixed(2)} DA (Stock: ${p.stock})`);
     });
 
     console.log('\n[Seed] Database seed completed successfully!');
@@ -128,6 +220,6 @@ if (require.main === module) {
 
 module.exports = {
   seedDatabase,
+  seedIfEmpty,
   seedProductsList
 };
-

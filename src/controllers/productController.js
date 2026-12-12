@@ -92,12 +92,30 @@ const getProductById = async (req, res, next) => {
  */
 const createProduct = async (req, res, next) => {
   try {
-    const { name, description, price, category, imageUrl, image, stock } = req.body;
+    const {
+      name,
+      description,
+      price,
+      oldPrice,
+      discount,
+      rating,
+      reviews,
+      badge,
+      category,
+      imageUrl,
+      image,
+      stock
+    } = req.body;
 
     const newProduct = await Product.create({
       name: name?.trim(),
       description: description?.trim() || '',
       price: Number(price),
+      oldPrice: oldPrice !== undefined && oldPrice !== null && oldPrice !== '' ? Number(oldPrice) : null,
+      discount: discount || null,
+      rating: rating !== undefined ? Number(rating) : 5.0,
+      reviews: reviews !== undefined ? Number(reviews) : 0,
+      badge: badge || null,
       category: category?.trim() || 'Electronics',
       imageUrl: (imageUrl || image || '').trim() || undefined,
       stock: stock !== undefined ? Number(stock) : 0

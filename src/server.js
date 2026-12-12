@@ -9,16 +9,23 @@
 require('dotenv').config();
 const app = require('./app');
 const { connectDB, disconnectDB } = require('./config/db');
+const { seedIfEmpty } = require('./seed/seedProducts');
 
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 const startServer = async () => {
   try {
     // 1. Establish database connection
     await connectDB();
 
-    // 2. Start HTTP server
-    const server = app.listen(PORT, () => {
+    // 2. Auto-seed products if database collection is empty
+    if (process.env.AUTO_SEED !== 'false') {
+      await seedIfEmpty();
+    }
+
+    // 3. Start HTTP server (bind to 0.0.0.0 for cloud hosts and LAN mobile devices)
+    const server = app.listen(PORT, HOST, () => {
       console.log('====================================================');
       console.log(` DzTech Store REST API Server`);
       console.log(` Running on: http://localhost:${PORT}`);
