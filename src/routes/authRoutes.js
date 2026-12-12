@@ -46,12 +46,21 @@ const registerValidation = [
  */
 const loginValidation = [
   body('email')
+    .optional()
     .trim()
     .notEmpty()
-    .withMessage('Email is required')
-    .isEmail()
-    .withMessage('Please provide a valid email address')
-    .normalizeEmail(),
+    .withMessage('Email or username cannot be empty'),
+  body('username')
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('Username cannot be empty'),
+  body().custom((value, { req }) => {
+    if (!req.body.email && !req.body.username) {
+      throw new Error('Email or username is required');
+    }
+    return true;
+  }),
   body('password')
     .notEmpty()
     .withMessage('Password is required')

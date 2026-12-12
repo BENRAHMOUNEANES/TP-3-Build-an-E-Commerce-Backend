@@ -26,6 +26,12 @@ const userSchema = new mongoose.Schema(
       minlength: [2, 'Name must be at least 2 characters long'],
       maxlength: [100, 'Name cannot exceed 100 characters']
     },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null
+    },
     email: {
       type: String,
       required: [true, 'Email is required'],
@@ -33,6 +39,11 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [emailRegex, 'Please provide a valid email address']
+    },
+    role: {
+      type: String,
+      enum: ['customer', 'admin'],
+      default: 'customer'
     },
     passwordHash: {
       type: String,

@@ -10,8 +10,10 @@
  */
 
 require('dotenv').config();
+const bcrypt = require('bcryptjs');
 const { connectDB, disconnectDB } = require('../config/db');
 const Product = require('../models/Product');
+const User = require('../models/User');
 
 const seedProductsList = [
   {
@@ -173,10 +175,40 @@ const seedProductsList = [
 ];
 
 /**
- * Automatically seed products if the collection is empty (helpful for first cloud boot)
+ * Ensure default DzTech Store admin account exists in MongoDB
+ */
+const ensureAdminUser = async () => {
+  try {
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@dztech.dz').toLowerCase().trim();
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@DzTech2026';
+
+    const existingAdmin = await User.findOne({ email: adminEmail });
+    if (!existingAdmin) {
+      const passwordHash = await bcrypt.hash(adminPassword, 10);
+      await User.create({
+        name: 'DzTech Admin',
+        username: 'admin',
+        email: adminEmail,
+        role: 'admin',
+        passwordHash
+      });
+      console.log(`[Seed] Created default admin account: ${adminEmail} (username: admin)`);
+    } else if (existingAdmin.role !== 'admin' || !existingAdmin.username) {
+      existingAdmin.role = 'admin';
+      existingAdmin.username = existingAdmin.username || 'admin';
+      await existingAdmin.save();
+    }
+  } catch (err) {
+    console.warn('[Seed] Admin user setup skipped:', err.message);
+  }
+};
+
+/**
+ * Automatically seed products and admin user if needed (helpful for first cloud boot)
  */
 const seedIfEmpty = async () => {
   try {
+    await ensureAdminUser();
     const count = await Product.countDocuments();
     if (count === 0) {
       await Product.insertMany(seedProductsList);
@@ -204,6 +236,7 @@ const seedDatabase = async () => {
       console.log(`  ${index + 1}. [${p.category}] ${p.name} - ${p.price.toFixed(2)} DA (Stock: ${p.stock})`);
     });
 
+    await ensureAdminUser();
     console.log('\n[Seed] Database seed completed successfully!');
   } catch (error) {
     console.error('[Seed] Database seeding failed:', error);
@@ -221,5 +254,6 @@ if (require.main === module) {
 module.exports = {
   seedDatabase,
   seedIfEmpty,
+  ensureAdminUser,
   seedProductsList
 };

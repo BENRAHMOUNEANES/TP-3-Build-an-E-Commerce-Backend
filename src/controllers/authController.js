@@ -63,10 +63,13 @@ const register = async (req, res, next) => {
  */
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const identifier = (req.body.email || req.body.username || '').toLowerCase().trim();
+    const { password } = req.body;
 
-    // Retrieve user from DB
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    // Retrieve user by email OR username from DB
+    const user = await User.findOne({
+      $or: [{ email: identifier }, { username: identifier }]
+    });
     if (!user) {
       // Use generic error message to prevent account enumeration
       return res.status(401).json({
@@ -93,7 +96,8 @@ const login = async (req, res, next) => {
     const token = jwt.sign(
       {
         userId: user._id,
-        email: user.email
+        email: user.email,
+        role: user.role || 'customer'
       },
       jwtSecret,
       { expiresIn }

@@ -123,6 +123,7 @@ const authMiddleware = async (req, res, next) => {
     req.user = {
       id: decoded.userId || decoded.id,
       email: decoded.email,
+      role: decoded.role || 'customer',
       authType: 'local_jwt'
     };
     return next();
