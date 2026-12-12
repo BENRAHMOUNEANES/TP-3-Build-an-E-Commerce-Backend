@@ -8,6 +8,8 @@
  */
 
 require('dotenv').config();
+process.env.NODE_ENV = 'test';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/dztech_test_isolated';
 const http = require('http');
 const app = require('../src/app');
 const { connectDB, disconnectDB } = require('../src/config/db');

@@ -38,6 +38,15 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
+      // Allow Vercel production and preview deployments for TP2 Web Store
+      try {
+        const hostname = new URL(origin).hostname;
+        if (hostname.endsWith('.vercel.app')) {
+          return callback(null, true);
+        }
+      } catch {
+        // Invalid origin URL
+      }
       if (process.env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
